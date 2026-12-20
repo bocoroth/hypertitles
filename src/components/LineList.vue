@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // The LineList module displays the datatable containing the current script.
 import { onMounted, ref } from 'vue'
-import Datatable from 'primevue/datatable'
-import Column from 'primevue/column'
+import Datatable from 'openvue/datatable'
+import Column from 'openvue/column'
 
 import { Util } from '@/utils/Util'
 
@@ -35,7 +35,7 @@ onMounted(() => {
   <div class="line-list-module">
     <Datatable
       :value="testTableData"
-      class="p-datatable-sm d-flex flex-column"
+      class="p-datatable-sm flex flex-col"
       responsiveLayout="scroll"
       :scrollable="true"
       scrollHeight="400px"

@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
-import PrimeVue from 'primevue/config'
+import OpenVue from 'openvue/config'
 
 vi.mock('vue')
 vi.mock('pinia')
-vi.mock('primevue/config')
-vi.mock('@primeuix/themes/lara')
+vi.mock('openvue/config')
+vi.mock('@openvue/themes/lara')
 vi.mock('@/App.vue', () => ({ default: {} }))
 
 describe('main.ts', () => {
@@ -41,9 +41,9 @@ describe('main.ts', () => {
     expect(mockApp.use).toHaveBeenCalled()
   })
 
-  it('should configure PrimeVue theme', () => {
+  it('should configure OpenVue theme', () => {
     expect(mockApp.use).toHaveBeenCalledWith(
-      PrimeVue,
+      OpenVue,
       expect.objectContaining({
         theme: expect.any(Object)
       })

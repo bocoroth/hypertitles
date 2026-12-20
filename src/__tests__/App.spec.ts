@@ -6,7 +6,6 @@ import App from '@/App.vue'
 import { Util } from '@/utils/Util'
 
 vi.mock('@/utils/Util')
-vi.mock('bootstrap/js/dist/tab')
 
 const i18n = createI18n({
   legacy: false,
@@ -57,36 +56,17 @@ describe('App.vue', () => {
     expect(Util.debugLog).toHaveBeenCalledWith('App mounted.')
   })
 
-  it('renders all three tab buttons', () => {
+  it('updates the displayed view when a tab is selected', async () => {
     const wrapper = mount(App, {
       global: {
         plugins: [i18n],
         stubs: ['settings-tab', 'editor-tab', 'performance-tab']
       }
     })
-    const buttons = wrapper.findAll('.nav-link')
-    expect(buttons).toHaveLength(3)
-  })
 
-  it('renders settings tab as active by default', () => {
-    const wrapper = mount(App, {
-      global: {
-        plugins: [i18n],
-        stubs: ['settings-tab', 'editor-tab', 'performance-tab']
-      }
-    })
-    const activeTab = wrapper.find('.tab-pane.show.active')
-    expect(activeTab.attributes('id')).toBe('nav-settings')
-  })
+    await wrapper.find('#nav-editor-tab').trigger('click')
 
-  it('renders all three tab panes', () => {
-    const wrapper = mount(App, {
-      global: {
-        plugins: [i18n],
-        stubs: ['settings-tab', 'editor-tab', 'performance-tab']
-      }
-    })
-    const panes = wrapper.findAll('.tab-pane')
-    expect(panes).toHaveLength(3)
+    expect(wrapper.find('#nav-editor').attributes('aria-hidden')).toBe('false')
+    expect(wrapper.find('#nav-settings').attributes('aria-hidden')).toBe('true')
   })
 })

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 
 import EditBox from '@/components/EditBox.vue'
@@ -11,38 +11,36 @@ vi.mock('@/utils/Util', () => ({
 }))
 
 describe('EditBox.vue', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
   it('renders the component', () => {
     const wrapper = mount(EditBox)
     expect(wrapper.find('#editbox').exists()).toBe(true)
   })
 
-  it('initializes lineItem as empty string', () => {
+  it('renders the TipTap editing surface and toolbar controls', () => {
     const wrapper = mount(EditBox)
-    const vm = wrapper.vm as unknown as { lineItem: string }
-    expect(vm.lineItem).toBe('')
-  })
 
-  it('renders the Editor component', () => {
-    const wrapper = mount(EditBox)
-    expect(wrapper.findComponent({ name: 'Editor' }).exists()).toBe(true)
-  })
-
-  it('binds lineItem to Editor v-model', async () => {
-    const wrapper = mount(EditBox)
-    const vm = wrapper.vm as unknown as { lineItem: string }
-    vm.lineItem = 'Test content'
-    await wrapper.vm.$nextTick()
-    expect(vm.lineItem).toBe('Test content')
+    expect(wrapper.find('.tiptap').exists()).toBe(true)
+    expect(wrapper.find('select').exists()).toBe(true)
+    expect(wrapper.find('input[type="number"]').exists()).toBe(true)
+    expect(wrapper.findAll('button').map((button) => button.text())).toEqual([
+      'Bold',
+      'Italic',
+      'Underline',
+      'Strike',
+      'Code',
+      '-',
+      '+',
+      'Edit as HTML',
+      'Save'
+    ])
   })
 
   it('calls debugLog on mount', () => {
     mount(EditBox)
     expect(Util.debugLog).toHaveBeenCalledWith('EditBox module mounted.')
-  })
-
-  it('applies correct editor height style', () => {
-    const wrapper = mount(EditBox)
-    const editor = wrapper.findComponent({ name: 'Editor' })
-    expect(editor.props('editorStyle')).toBe('height: 150px;')
   })
 })

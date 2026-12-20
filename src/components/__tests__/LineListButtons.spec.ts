@@ -29,7 +29,7 @@ describe('LineListButtons.vue', () => {
 
     const container = wrapper.find('.goto-line-container')
     expect(container.exists()).toBe(true)
-    expect(container.attributes('style')).toContain('display: none')
+    expect(container.classes()).toContain('hidden')
 
     const label = wrapper.find('.goto-line-label')
     expect(label.text()).toBe('Go to line')
@@ -50,19 +50,19 @@ describe('LineListButtons.vue', () => {
     expect(Util.debugLog).toHaveBeenCalledWith('LineListButtons module mounted.')
   })
 
-  it('applies d-none class to cue and go buttons when isEditorMode is true and not when false', async () => {
+  it('applies hidden utility to cue and go buttons in editor mode', async () => {
     const wrapperEditor = mount(LineListButtons, {
       props: { isEditorMode: true },
       global: { mocks: { $t: t } }
     })
-    expect(wrapperEditor.find('.goto-line-cue').classes()).toContain('d-none')
-    expect(wrapperEditor.find('.goto-line-go').classes()).toContain('d-none')
+    expect(wrapperEditor.find('.goto-line-cue').classes()).toContain('hidden')
+    expect(wrapperEditor.find('.goto-line-go').classes()).toContain('hidden')
 
     const wrapperNormal = mount(LineListButtons, {
       props: { isEditorMode: false },
       global: { mocks: { $t: t } }
     })
-    expect(wrapperNormal.find('.goto-line-cue').classes()).not.toContain('d-none')
-    expect(wrapperNormal.find('.goto-line-go').classes()).not.toContain('d-none')
+    expect(wrapperNormal.find('.goto-line-cue').classes()).not.toContain('hidden')
+    expect(wrapperNormal.find('.goto-line-go').classes()).not.toContain('hidden')
   })
 })

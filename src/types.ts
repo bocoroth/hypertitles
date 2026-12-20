@@ -1,3 +1,5 @@
+export type AppTabName = 'settings' | 'editor' | 'performance'
+
 export interface ScriptLine {
   cssClass: string
   durationMS: number

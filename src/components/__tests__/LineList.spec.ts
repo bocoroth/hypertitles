@@ -4,7 +4,7 @@ import { defineComponent, h } from 'vue'
 
 vi.mock('@/utils/Util', () => ({ Util: { debugLog: vi.fn() } }))
 
-vi.mock('primevue/datatable', () => {
+vi.mock('openvue/datatable', () => {
   return {
     default: defineComponent({
       name: 'Datatable',
@@ -38,7 +38,7 @@ vi.mock('primevue/datatable', () => {
   }
 })
 
-vi.mock('primevue/column', () => {
+vi.mock('openvue/column', () => {
   return { default: defineComponent({ name: 'Column', props: ['field', 'header', 'style'], setup: () => () => null }) }
 })
 

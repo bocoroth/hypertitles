@@ -4,13 +4,18 @@
 )]
 
 #[tauri::command]
-fn get_system_fonts() -> String {
+fn get_system_fonts() -> Vec<String> {
     let mut db = fontdb::Database::new();
     db.load_system_fonts();
 
-    let faces = db.faces();
+    let mut families: Vec<String> = db.faces()
+        .iter()
+        .flat_map(|face| face.families.iter().map(|(name, _)| name.clone()))
+        .collect();
 
-    return format!("{:?}", faces);
+    families.sort();
+    families.dedup();
+    families
 }
 
 fn main() {

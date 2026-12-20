@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// The EditBox module displays the TinyMCE editor.
+// The EditBox module displays the Tiptap editor.
 
 // TODO: relay fonts from tauri
 // TODO: relay images from tauri's pictureDir https://tauri.app/v1/api/js/path/#picturedir
+  import { invoke } from '@tauri-apps/api/core'
   import { Placeholder } from '@tiptap/extensions'
   import StarterKit from '@tiptap/starter-kit'
   import { FontFamily, FontSize, TextStyle } from '@tiptap/extension-text-style'
@@ -13,15 +14,9 @@ import { Util } from '@/utils/Util'
 
 const lineItem = ref<string>('')
 
-const fontFamilies = ref<string[]>([
-  'Arial',
-  'Courier New',
-  'Georgia',
-  'Times New Roman',
-  'Verdana'
-])
+const fontFamilies = ref<string[]>([])
 
-const selectedFont = ref<string>(fontFamilies.value[0])
+const selectedFont = ref<string>('')
 const selectedFontSize = ref<number>(14) // default font size in px
 
 const editor = useEditor({
@@ -40,6 +35,7 @@ const editor = useEditor({
 onMounted(() => {
   editor.value?.commands.setContent(lineItem.value)
   selectedFont.value = editor.value?.getAttributes('textStyle').fontFamily || selectedFont.value
+  refreshFontFamilies()
   Util.debugLog('EditBox module mounted.')
 })
 
@@ -47,7 +43,19 @@ function save() {
   Util.debugLog('Saved content:', lineItem.value)
 }
 
-function setFontFamily(event: Event) {
+async function refreshFontFamilies() {
+  const systemFonts = await invoke<string[]>('get_system_fonts')
+  const currentFont = editor.value?.getAttributes('textStyle').fontFamily || selectedFont.value
+
+  if (currentFont && !systemFonts.includes(currentFont)) {
+    systemFonts.unshift(currentFont)
+  }
+
+  fontFamilies.value = systemFonts.length > 0 ? systemFonts : ['Arial']
+  selectedFont.value = currentFont || fontFamilies.value[0]
+}
+
+async function setFontFamily(event: Event) {
   const value = (event.target as HTMLSelectElement).value
   selectedFont.value = value
   editor.value?.chain().focus().setFontFamily(value).run()
@@ -85,7 +93,7 @@ function setFontSize(event: Event) {
           class="rounded border border-zinc-600 bg-zinc-700 px-3 py-1 text-sm text-gray-100 hover:bg-zinc-600 aria-pressed:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
           :aria-pressed="editor?.isActive('code') ?? false">Code</button>
         <!-- font selector -->
-        <select v-model="selectedFont" @change="setFontFamily" class="rounded border border-zinc-600 bg-zinc-800 px-2 py-1 text-gray-100">
+        <select v-model="selectedFont" @focus="refreshFontFamilies" @change="setFontFamily" class="rounded border border-zinc-600 bg-zinc-800 px-2 py-1 text-gray-100">
           <option v-for="font in fontFamilies" :key="font" :value="font">{{ font }}</option>
         </select>
         <!-- - button -->

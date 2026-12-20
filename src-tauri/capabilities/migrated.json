@@ -5,6 +5,7 @@
   "windows": ["main"],
   "permissions": [
     "core:default",
+    "dialog:allow-open",
     "fs:allow-read-file",
     {
       "identifier": "fs:scope",

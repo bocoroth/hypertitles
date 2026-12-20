@@ -53,6 +53,10 @@
       }
     ],
     "security": {
+      "assetProtocol": {
+        "enable": true,
+        "scope": ["$PICTURE/**", "$VIDEO/**"]
+      },
       "csp": null
     }
   }

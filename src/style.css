@@ -1,1 +1,59 @@
 @import "tailwindcss";
+
+.material-symbols-outlined.alignment-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.editbox-editor:focus-within {
+  border-color: #aaa;
+}
+
+.editbox-editor > .editbox-tiptap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.editbox-editor .ProseMirror {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  outline: none;
+}
+
+.editbox-editor .ProseMirror > * {
+  max-width: 100%;
+}
+
+.editbox-editor .ProseMirror img {
+  height: auto;
+  max-width: 100%;
+}
+
+.editbox-editor .ProseMirror video {
+  max-height: 100%;
+  max-width: 100%;
+}
+
+.editbox-editor[data-align-x='left'] .ProseMirror {
+  align-items: flex-start;
+}
+
+.editbox-editor[data-align-x='center'] .ProseMirror {
+  align-items: center;
+}
+
+.editbox-editor[data-align-x='right'] .ProseMirror {
+  align-items: flex-end;
+}
+
+.editbox-editor[data-align-y='middle'] .ProseMirror {
+  justify-content: center;
+}
+
+.editbox-editor[data-align-y='bottom'] .ProseMirror {
+  justify-content: flex-end;
+}

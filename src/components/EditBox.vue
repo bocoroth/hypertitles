@@ -266,7 +266,7 @@ function applyFontSize(value: number) {
 </script>
 
 <template>
-  <div id="editbox" class="my-[15px] mx-[5px] flex">
+  <div id="editbox" class="py-[10px] px-[10px] flex">
     <div class="min-w-0 flex-1">
       <div class="mb-2.5 flex flex-wrap items-center gap-2">
 
@@ -365,10 +365,19 @@ function applyFontSize(value: number) {
         <button @click="toggleHtmlMode"
           class="rounded border border-zinc-600 bg-zinc-700 px-3 py-1 text-sm text-gray-100 hover:bg-zinc-600 aria-pressed:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
           :aria-pressed="isHtmlMode">{{ isHtmlMode ? 'Back to Preview' : 'Edit as HTML' }}</button>
-        <button @click="save" class="ml-auto rounded bg-blue-700 px-3 py-1.5 text-sm text-white hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">Save</button>
+
+        <div class="ml-auto flex items-center gap-2">
+          <label for="line-number" class="text-sm text-gray-100">Line #:</label>
+          <input id="line-number" type="text" v-model="lineItem" class="w-16 rounded border border-zinc-600 bg-zinc-800 px-2 py-1 text-gray-100" />
+
+          <!-- save -->
+          <button @click="save" class="rounded bg-blue-700 px-3 py-1.5 text-sm text-white hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">Save</button>
+        </div>
       </div>
       <p v-if="imageError" class="mb-2 text-sm text-red-300" role="alert">{{ imageError }}</p>
       <p v-if="videoError" class="mb-2 text-sm text-red-300" role="alert">{{ videoError }}</p>
+
+      <!-- Editor area -->
       <div
         class="editbox-editor flex min-h-40 resize-y flex-col overflow-y-auto rounded-[5px] border-2 border-[#888] px-[15px] py-[15px]"
         :data-align-x="selectedContentAlignment.horizontal"

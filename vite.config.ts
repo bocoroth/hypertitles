@@ -10,13 +10,13 @@ export default defineConfig({
     vue(),
     tailwindcss(),
     VueI18nPlugin({
-      include: path.resolve(__dirname, './src/locales/**') // PUT YOUR OWN PATH TO LOCALES HERE
+      include: path.resolve(import.meta.dirname, './src/locales/**') // PUT YOUR OWN PATH TO LOCALES HERE
     })
   ],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, 'src'),
-      '@vue/devtools-kit': path.resolve(__dirname, 'src/__stubs__/vue-devtools-kit.ts')
+      '@': path.resolve(import.meta.dirname, 'src'),
+      '@vue/devtools-kit': path.resolve(import.meta.dirname, 'src/__stubs__/vue-devtools-kit.ts')
     }
   },
 
@@ -37,6 +37,7 @@ export default defineConfig({
     // don't minify for debug builds
     minify: !process.env.TAURI_DEBUG ? 'esbuild' : false,
     // produce sourcemaps for debug builds
-    sourcemap: !!process.env.TAURI_DEBUG
+    sourcemap: !!process.env.TAURI_DEBUG,
+    chunkSizeWarningLimit: 10000
   }
 })

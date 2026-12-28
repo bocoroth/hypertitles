@@ -66,6 +66,6 @@
   "allowScripts": {
     "@parcel/watcher": false,
     "esbuild": false,
-    "cypress@16.6.0": true
+    "cypress@16.7.0": true
   }
 }

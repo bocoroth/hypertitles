@@ -14,7 +14,7 @@ const props = defineProps({
 })
 
 onMounted(() => {
-  Util.debugLog('LineListButtons module mounted.')
+  Util.debugLog('LineListControls module mounted.')
 })
 </script>
 

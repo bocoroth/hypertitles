@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 
-import LineListButtons from '@/components/LineListButtons.vue'
+import LineListControls from '@/components/LineListControls.vue'
 
 vi.mock('@/utils/Util', () => ({ Util: { debugLog: vi.fn() } }))
 
@@ -19,9 +19,9 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-describe('LineListButtons.vue', () => {
+describe('LineListControls.vue', () => {
   it('renders expected elements, translations and calls Util.debugLog on mount', async () => {
-    const wrapper = mount(LineListButtons, {
+    const wrapper = mount(LineListControls, {
       global: {
         mocks: { $t: t }
       }
@@ -47,18 +47,18 @@ describe('LineListButtons.vue', () => {
 
     const { Util } = await import('@/utils/Util')
     expect(Util.debugLog).toHaveBeenCalledTimes(1)
-    expect(Util.debugLog).toHaveBeenCalledWith('LineListButtons module mounted.')
+    expect(Util.debugLog).toHaveBeenCalledWith('LineListControls module mounted.')
   })
 
   it('applies hidden utility to cue and go buttons in editor mode', async () => {
-    const wrapperEditor = mount(LineListButtons, {
+    const wrapperEditor = mount(LineListControls, {
       props: { isEditorMode: true },
       global: { mocks: { $t: t } }
     })
     expect(wrapperEditor.find('.goto-line-cue').classes()).toContain('hidden')
     expect(wrapperEditor.find('.goto-line-go').classes()).toContain('hidden')
 
-    const wrapperNormal = mount(LineListButtons, {
+    const wrapperNormal = mount(LineListControls, {
       props: { isEditorMode: false },
       global: { mocks: { $t: t } }
     })

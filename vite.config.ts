@@ -10,7 +10,7 @@ export default defineConfig({
     vue(),
     tailwindcss(),
     VueI18nPlugin({
-      include: path.resolve(import.meta.dirname, './src/locales/**') // PUT YOUR OWN PATH TO LOCALES HERE
+      include: path.resolve(import.meta.dirname, './src/locales/**')
     })
   ],
   resolve: {
@@ -38,6 +38,7 @@ export default defineConfig({
     minify: !process.env.TAURI_DEBUG ? 'esbuild' : false,
     // produce sourcemaps for debug builds
     sourcemap: !!process.env.TAURI_DEBUG,
+    // suppress chunk size warnings; we are not running on a remote webserver
     chunkSizeWarningLimit: 10000
   }
 })

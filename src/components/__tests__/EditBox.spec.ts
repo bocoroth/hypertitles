@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 
 import EditBox from '@/components/EditBox.vue'
+import LineListStore from '@/stores/LineListStore'
 import { Util } from '@/utils/Util'
 import { convertFileSrc, invoke } from '@tauri-apps/api/core'
 import { open } from '@tauri-apps/plugin-dialog'
@@ -41,11 +43,125 @@ vi.mock('@tauri-apps/plugin-dialog', () => ({
 describe('EditBox.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    setActivePinia(createPinia())
   })
 
   it('renders the component', () => {
     const wrapper = mount(EditBox)
     expect(wrapper.find('#editbox').exists()).toBe(true)
+    expect((wrapper.get('#line-number').element as HTMLInputElement).value).toBe('1')
+    expect((wrapper.get('#line-timed').element as HTMLInputElement).checked).toBe(false)
+    expect(wrapper.get('button:disabled').text()).toBe('Delete')
+  })
+
+  it('loads the selected line text, number, and timing controls', async () => {
+    const store = LineListStore()
+    const selectedLine = {
+      id: 4,
+      startTime: '',
+      endTime: '',
+      durationMS: 2400,
+      cssClass: 'md',
+      text: '<p>Selected row</p>'
+    }
+
+    const wrapper = mount(EditBox)
+    store.currentLine = selectedLine
+    await flushPromises()
+
+    expect((wrapper.get('#line-number').element as HTMLInputElement).value).toBe('4')
+    expect((wrapper.get('#line-timed').element as HTMLInputElement).checked).toBe(true)
+    expect((wrapper.get('#line-time').element as HTMLInputElement).value).toBe('2400')
+    expect(wrapper.get('.ProseMirror').text()).toBe('Selected row')
+    expect(wrapper.findAll('button').find((button) => button.text() === 'Delete')?.attributes('disabled')).toBeUndefined()
+  })
+
+  it('saves edited text and timing into the selected store line', async () => {
+    const store = LineListStore()
+    store.lineList.text = [{
+      id: 2,
+      startTime: 'start',
+      endTime: 'end',
+      durationMS: 1200,
+      cssClass: 'md',
+      text: '<p>Before</p>'
+    }]
+    store.currentLine = store.lineList.text[0]
+
+    const wrapper = mount(EditBox)
+    await flushPromises()
+    await wrapper.get('#line-time').setValue('3600')
+    const saveButton = wrapper.findAll('button').find((button) => button.text() === 'Save')
+    await saveButton?.trigger('click')
+
+    expect(store.lineList.text).toHaveLength(1)
+    expect(store.lineList.text[0]).toMatchObject({
+      id: 2,
+      startTime: '00:00:00.000',
+      endTime: '00:00:03.600',
+      durationMS: 3600,
+      cssClass: 'md',
+      text: '<p>Before</p>'
+    })
+  })
+
+  it('adds a line and selects the next blank line, treating zero duration as untimed', async () => {
+    const store = LineListStore()
+    const wrapper = mount(EditBox)
+    await flushPromises()
+
+    await wrapper.get('#line-number').setValue('1')
+    const htmlModeButton = wrapper.findAll('button').find((button) => button.text() === 'Edit as HTML')
+    await htmlModeButton?.trigger('click')
+    await wrapper.get('textarea[aria-label="HTML source"]').setValue('<p>New row</p>')
+    await wrapper.get('#line-timed').setValue(true)
+    await wrapper.get('#line-time').setValue('1')
+    await wrapper.get('#line-time').setValue('0')
+    const saveButton = wrapper.findAll('button').find((button) => button.text() === 'Save')
+    await saveButton?.trigger('click')
+
+    expect(store.lineList.text).toHaveLength(1)
+    expect(store.lineList.text[0]).toMatchObject({
+      id: 1,
+      startTime: '00:00:00.000',
+      endTime: '00:00:00.000',
+      durationMS: 0,
+      text: '<p>New row</p>'
+    })
+    expect(store.currentLine).toBeNull()
+    expect((wrapper.get('#line-number').element as HTMLInputElement).value).toBe('2')
+    expect(wrapper.get('.ProseMirror').text()).toBe('')
+    expect(wrapper.findAll('button').find((button) => button.text() === 'Delete')?.attributes('disabled')).toBeDefined()
+  })
+
+  it('requires confirmation to delete and selects the blank row after deleting the last line', async () => {
+    const store = LineListStore()
+    store.lineList.text = [{
+      id: 1,
+      startTime: '',
+      endTime: '',
+      durationMS: 0,
+      cssClass: '',
+      text: '<p>Remove me</p>'
+    }]
+    store.currentLine = store.lineList.text[0]
+
+    const wrapper = mount(EditBox)
+    await flushPromises()
+    const deleteButton = wrapper.findAll('button').find((button) => button.text() === 'Delete')
+    await deleteButton?.trigger('click')
+
+    expect(wrapper.find('[role="alertdialog"]').exists()).toBe(true)
+    expect(store.lineList.text).toHaveLength(1)
+    await wrapper.get('[role="alertdialog"] button').trigger('click')
+    expect(store.lineList.text).toHaveLength(1)
+
+    await deleteButton?.trigger('click')
+    const confirmButton = wrapper.findAll('[role="alertdialog"] button').find((button) => button.text() === 'Delete')
+    await confirmButton?.trigger('click')
+    expect(store.lineList.text).toHaveLength(0)
+    expect(store.currentLine).toBeNull()
+    expect(wrapper.find('[role="alertdialog"]').exists()).toBe(false)
   })
 
   it('renders the TipTap editing surface and toolbar controls', () => {

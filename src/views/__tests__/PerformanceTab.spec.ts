@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 
 import PerformanceTab from '@/views/PerformanceTab.vue'
 import LineList from '@/components/LineList.vue'
@@ -14,6 +15,7 @@ vi.mock('@/utils/Util', () => ({
 describe('PerformanceTab.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    setActivePinia(createPinia())
   })
 
   it('renders the component', () => {

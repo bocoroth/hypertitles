@@ -4,8 +4,6 @@ import { open } from '@tauri-apps/plugin-dialog'
 import type { Editor } from '@tiptap/core'
 import { nextTick, onMounted, ref } from 'vue'
 
-import { Util } from '@/utils/Util'
-
 type HorizontalAlignment = 'left' | 'center' | 'right'
 type VerticalAlignment = 'top' | 'middle' | 'bottom'
 
@@ -13,9 +11,11 @@ const props = defineProps<{
   editor: Editor | undefined
   isHtmlMode: boolean
   sourceHtml: string
-  lineItem: string
+  lineNumber: string
   isLineTimed: boolean
   lineTime: string
+  isBlankLine: boolean
+  saveError: string
   alignmentX: HorizontalAlignment
   alignmentY: VerticalAlignment
 }>()
@@ -23,11 +23,13 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:isHtmlMode': [value: boolean]
   'update:sourceHtml': [value: string]
-  'update:lineItem': [value: string]
+  'update:lineNumber': [value: string]
   'update:isLineTimed': [value: boolean]
   'update:lineTime': [value: string]
   'update:alignmentX': [value: HorizontalAlignment]
   'update:alignmentY': [value: VerticalAlignment]
+  save: []
+  delete: []
 }>()
 
 const fontFamilies = ref<string[]>([])
@@ -38,6 +40,7 @@ const isInsertingImage = ref(false)
 const imageError = ref('')
 const isInsertingVideo = ref(false)
 const videoError = ref('')
+const isDeleteConfirmationOpen = ref(false)
 
 const contentAlignments = [
   { label: 'Top left', icon: 'north_west', horizontal: 'left', vertical: 'top' },
@@ -56,7 +59,12 @@ onMounted(() => {
 })
 
 function save() {
-  Util.debugLog('Saved content:', props.lineItem)
+  emit('save')
+}
+
+function confirmDelete() {
+  isDeleteConfirmationOpen.value = false
+  emit('delete')
 }
 
 function toggleHtmlMode() {
@@ -190,8 +198,8 @@ function applyFontSize(value: number) {
   props.editor?.chain().focus().setFontSize(`${value}px`).run()
 }
 
-function updateLineItem(event: Event) {
-  emit('update:lineItem', (event.target as HTMLInputElement).value)
+function updateLineNumber(event: Event) {
+  emit('update:lineNumber', (event.target as HTMLInputElement).value)
 }
 
 function updateLineTimed(event: Event) {
@@ -314,12 +322,48 @@ function updateLineTime(event: Event) {
 
       <!-- line number input -->
       <label for="line-number" class="text-sm text-gray-100">Line #:</label>
-      <input id="line-number" type="text" :value="props.lineItem" @input="updateLineItem" class="w-16 rounded border border-zinc-600 bg-zinc-800 px-2 py-1 text-gray-100" />
+      <input id="line-number" type="text" :value="props.lineNumber" @input="updateLineNumber" class="w-16 rounded border border-zinc-600 bg-zinc-800 px-2 py-1 text-gray-100" />
 
-      <!-- save -->
       <button @click="save" class="rounded bg-blue-700 px-3 py-1.5 text-sm text-white hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">Save</button>
+      <button
+        @click="isDeleteConfirmationOpen = true"
+        :disabled="props.isBlankLine"
+        class="rounded bg-red-700 px-3 py-1.5 text-sm text-white hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400"
+      >
+        Delete
+      </button>
     </div>
   </div>
+  <div
+    v-if="isDeleteConfirmationOpen"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
+  >
+    <div
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="delete-line-title"
+      aria-describedby="delete-line-message"
+      class="w-full max-w-sm rounded-lg border border-zinc-600 bg-zinc-800 p-5 text-gray-100 shadow-xl"
+    >
+      <h2 id="delete-line-title" class="mb-2 text-lg font-semibold">Delete line?</h2>
+      <p id="delete-line-message" class="mb-5">This line will be permanently removed.</p>
+      <div class="flex justify-end gap-2">
+        <button
+          @click="isDeleteConfirmationOpen = false"
+          class="rounded bg-zinc-600 px-3 py-1.5 text-sm text-white hover:bg-zinc-500"
+        >
+          Cancel
+        </button>
+        <button
+          @click="confirmDelete"
+          class="rounded bg-red-700 px-3 py-1.5 text-sm text-white hover:bg-red-600"
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+  <p v-if="props.saveError" class="mb-2 text-sm text-red-300" role="alert">{{ props.saveError }}</p>
   <p v-if="imageError" class="mb-2 text-sm text-red-300" role="alert">{{ imageError }}</p>
   <p v-if="videoError" class="mb-2 text-sm text-red-300" role="alert">{{ videoError }}</p>
 </template>

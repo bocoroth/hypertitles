@@ -16,5 +16,12 @@
     "length": "Período\u202f(ms)",
     "class": "Clase",
     "line": "Línea"
+  },
+  "Settings": {
+    "general": "General",
+    "editor": "Editor",
+    "displays": "Pantallas",
+    "styles": "Estilos",
+    "keybindings": "Atajos de teclado"
   }
 }

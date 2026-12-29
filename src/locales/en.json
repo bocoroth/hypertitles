@@ -1,10 +1,10 @@
 {
-  "App": {
+  "app": {
     "editor": "Editor",
     "performance": "Performance",
     "settings": "Settings"
   },
-  "LineList": {
+  "linelist": {
     "search": "Search",
     "gotoline": "Go To Line",
     "view": "View",
@@ -16,5 +16,15 @@
     "length": "Length\u202f(ms)",
     "class": "Class",
     "line": "Line"
+  },
+  "settings": {
+    "general": {
+      "self": "General",
+      "language": "Language"
+    },
+    "editor": "Editor",
+    "displays": "Displays",
+    "styles": "Styles",
+    "keybindings": "Keybindings"
   }
 }

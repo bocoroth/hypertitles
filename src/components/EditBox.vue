@@ -3,6 +3,7 @@
 
 import { mergeAttributes, Node } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
+import TextAlign from '@tiptap/extension-text-align'
 import { FontFamily, FontSize, TextStyle } from '@tiptap/extension-text-style'
 import { Placeholder } from '@tiptap/extensions'
 import StarterKit from '@tiptap/starter-kit'
@@ -170,6 +171,10 @@ const editor = useEditor({
     StyledDiv,
     Image.configure({ allowBase64: true }),
     Video,
+    TextAlign.configure({
+      types: ['heading', 'paragraph'],
+      defaultAlignment: 'center'
+    }),
     FontFamily,
     FontSize,
     StyledTextStyle,

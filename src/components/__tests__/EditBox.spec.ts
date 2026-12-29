@@ -101,7 +101,7 @@ describe('EditBox.vue', () => {
       endTime: '00:00:03.600',
       durationMS: 3600,
       cssClass: 'md',
-      text: '<p>Before</p>'
+      text: '<p style="text-align: center;">Before</p>'
     })
   })
 
@@ -216,6 +216,27 @@ describe('EditBox.vue', () => {
 
     await decreaseButton?.trigger('click')
     expect((sizeInput.element as HTMLInputElement).value).toBe('36')
+  })
+
+  it('cycles text alignment from the default center through right, justified, and left', async () => {
+    const wrapper = mount(EditBox)
+    await flushPromises()
+
+    const htmlModeButton = wrapper.findAll('button').find((button) => button.text() === 'Edit as HTML')
+    await htmlModeButton?.trigger('click')
+    await wrapper.get('textarea[aria-label="HTML source"]').setValue('<p>Aligned text</p>')
+    await htmlModeButton?.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('button[aria-label="Cycle text alignment"]').attributes('data-alignment')).toBe('center')
+    const paragraph = wrapper.get('.ProseMirror p')
+    expect(paragraph.attributes('style')).toContain('text-align: center')
+
+    for (const alignment of ['right', 'justify', 'left', 'center']) {
+      await wrapper.get('button[aria-label="Cycle text alignment"]').trigger('click')
+      expect(wrapper.get('.ProseMirror p').attributes('style')).toContain(`text-align: ${alignment}`)
+      expect(wrapper.get('button[aria-label="Cycle text alignment"]').attributes('data-alignment')).toBe(alignment)
+    }
   })
 
   it('aligns the editor content in each of the nine positions', async () => {

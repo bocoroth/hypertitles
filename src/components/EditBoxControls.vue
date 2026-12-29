@@ -2,7 +2,7 @@
 import { convertFileSrc, invoke } from '@tauri-apps/api/core'
 import { open } from '@tauri-apps/plugin-dialog'
 import type { Editor } from '@tiptap/core'
-import { nextTick, onMounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 type HorizontalAlignment = 'left' | 'center' | 'right'
 type VerticalAlignment = 'top' | 'middle' | 'bottom'
@@ -35,6 +35,15 @@ const emit = defineEmits<{
 const fontFamilies = ref<string[]>([])
 const selectedFont = ref<string>('')
 const selectedFontSize = ref<number>(14)
+type TextAlignment = 'left' | 'center' | 'right' | 'justify'
+const textAlignments: TextAlignment[] = ['left', 'center', 'right', 'justify']
+const textAlignmentIcons: Record<TextAlignment, string> = {
+  left: 'format_align_left',
+  center: 'format_align_center',
+  right: 'format_align_right',
+  justify: 'format_align_justify'
+}
+const currentTextAlignment = ref<TextAlignment>('center')
 const fontSizeSteps = [12, 14, 16, 18, 24, 30, 36, 48, 60, 72, 96, 144, 288]
 const isInsertingImage = ref(false)
 const imageError = ref('')
@@ -54,8 +63,38 @@ const contentAlignments = [
   { label: 'Bottom right', icon: 'south_east', horizontal: 'right', vertical: 'bottom' }
 ] as const
 
+function updateTextAlignment() {
+  const nodeType = props.editor?.isActive('heading') ? 'heading' : 'paragraph'
+  const alignment = props.editor?.getAttributes(nodeType).textAlign
+  currentTextAlignment.value = textAlignments.includes(alignment) ? alignment : 'center'
+}
+
+function cycleTextAlignment() {
+  const currentIndex = textAlignments.indexOf(currentTextAlignment.value)
+  const nextAlignment = textAlignments[(currentIndex + 1) % textAlignments.length]
+  props.editor?.chain().focus().setTextAlign(nextAlignment).run()
+  currentTextAlignment.value = nextAlignment
+}
+
+watch(
+  () => props.editor,
+  (editor, previousEditor) => {
+    previousEditor?.off('selectionUpdate', updateTextAlignment)
+    previousEditor?.off('transaction', updateTextAlignment)
+    editor?.on('selectionUpdate', updateTextAlignment)
+    editor?.on('transaction', updateTextAlignment)
+    updateTextAlignment()
+  },
+  { immediate: true }
+)
+
 onMounted(() => {
   refreshFontFamilies()
+})
+
+onBeforeUnmount(() => {
+  props.editor?.off('selectionUpdate', updateTextAlignment)
+  props.editor?.off('transaction', updateTextAlignment)
 })
 
 function save() {
@@ -258,6 +297,15 @@ function updateLineTime(event: Event) {
       <input type="number" min="1" step="any" v-model="selectedFontSize" @change="setFontSize" placeholder="Font size (px)" class="w-16 rounded border border-zinc-600 bg-zinc-800 px-2 py-1 text-gray-100" />
       <!-- + button -->
       <button @click="adjustFontSize('increase')" class="rounded border border-zinc-600 bg-zinc-700 px-3 py-1 text-sm text-gray-100 hover:bg-zinc-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">+</button>
+      <button
+        @click="cycleTextAlignment"
+        :data-alignment="currentTextAlignment"
+        :title="`Text alignment: ${currentTextAlignment}`"
+        aria-label="Cycle text alignment"
+        class="flex h-7 w-7 items-center justify-center rounded border border-zinc-600 bg-zinc-700 text-gray-100 hover:bg-zinc-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">{{ textAlignmentIcons[currentTextAlignment] }}</span>
+      </button>
     </template>
 
     <!-- separator -->
